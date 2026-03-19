@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <title>Esa | Moya</title>
+    <style>
+        /* Paksa body biar nggak scroll */
+        html, body { 
+            height: 100%; 
+            margin: 0; 
+            overflow: hidden; 
+            background: #000;
+        }
+
+        /* Biar container otomatis nge-kecilin diri kalau layar sempit */
+        .wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        /* INI KUNCINYA: Scale down kalau layar kekecilan */
+        .iphone-frame {
+            zoom: 0.85; /* Kecilin dikit biar aman */
+            position: relative;
+            width: 375px;
+            height: 812px;
+            background: #000;
+            border-radius: 3.5rem;
+            border: 10px solid #27272a;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        @media (max-height: 800px) {
+            .iphone-frame { zoom: 0.75; }
+        }
+
+        /* Animasi Moya & Esa */
+        @keyframes split-moya {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(60px, 40px); } 
+        }
+        @keyframes split-esa {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(-60px, -120px); }
+        }
+
+        .animate-moya { animation: split-moya 8s ease-in-out forwards; }
+        .animate-esa { animation: split-esa 8s ease-in-out forwards; }
+
+        .fade-out {
+            opacity: 0;
+            transition: opacity 1.5s ease-in-out;
+        }
+    </style>
+</head>
+<body id="main-body">
+
+<div class="wrapper">
+    <div class="iphone-frame shadow-2xl">
+        
+        <div class="absolute top-0 left-1/2 -translate-x-1/2 w-44 h-8 bg-zinc-800 rounded-b-3xl z-[60]"></div>
+
+        <div class="absolute inset-0 opacity-40">
+            <img src="https://www.google.com/maps/vt/pb=!1m4!1m3!1i10!2i800!3i420!2m3!1e0!2sm!3i600000000!3m8!2sid!3sUS!5e1105!12m4!1e68!2m2!1sset!2sRoadmap!4e0!5m1!5f2" class="w-full h-full object-cover grayscale">
+        </div>
+
+        <div class="relative z-10 p-10 pt-14 bg-gradient-to-b from-black to-transparent">
+            <h1 class="text-white text-2xl font-bold">Find My</h1>
+            <div class="flex gap-6 mt-4 border-b border-white/10 pb-2">
+                <span class="text-blue-500 text-[11px] font-bold border-b-2 border-blue-500 pb-2">PERSON</span>
+                <span class="text-gray-500 text-[11px] font-bold">DEVICE</span>
+            </div>
+        </div>
+
+        <div class="absolute inset-0 flex items-center justify-center z-20 pointer-events-none">
+            <div class="animate-esa absolute flex flex-col items-center">
+                <div class="w-14 h-14 rounded-full border-2 border-blue-500 p-0.5 bg-white"><img src="https://ui-avatars.com/api/?name=Esa&background=0D8ABC&color=fff" class="rounded-full"></div>
+                <div class="mt-1 bg-white/90 px-2 py-0.5 rounded text-[8px] font-bold">ESA</div>
+            </div>
+            <div class="animate-moya absolute flex flex-col items-center">
+                <div class="w-14 h-14 rounded-full border-2 border-pink-500 p-0.5 bg-white"><img src="https://ui-avatars.com/api/?name=Moya+Barida&background=F472B6&color=fff" class="rounded-full"></div>
+                <div class="mt-1 bg-white/90 px-2 py-0.5 rounded text-[8px] font-bold uppercase">Moya Barida</div>
+            </div>
+        </div>
+
+        <div class="absolute bottom-0 w-full bg-[#1c1c1e]/95 backdrop-blur-xl rounded-t-[2.5rem] p-7 z-30 border-t border-white/10">
+            <div class="w-12 h-1 bg-zinc-700 rounded-full mx-auto mb-6"></div>
+            
+            <div class="space-y-6">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-4">
+                        <div class="w-10 h-10 rounded-full bg-pink-500/20 flex items-center justify-center text-pink-400 font-bold">M</div>
+                        <div>
+                            <p class="text-white font-medium text-sm">Moya Barida</p>
+                            <p id="label-moya" class="text-gray-500 text-xs">Bekasi Regency</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-4">
+                        <div class="w-10 h-10 rounded-full bg-blue-500/20 flex items-center justify-center text-blue-400 font-bold">E</div>
+                        <div>
+                            <p class="text-white font-medium text-sm">Esa</p>
+                            <p class="text-gray-500 text-xs">Bekasi Regency</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="h-8 mt-4 flex justify-center">
+                <div class="w-32 h-1.5 bg-white/10 rounded-full"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const labelMoya = document.getElementById('label-moya');
+    const body = document.getElementById('main-body');
+
+    // Update Status
+    setTimeout(() => { labelMoya.innerText = "🚀 On the way..."; labelMoya.style.color = "#3b82f6"; }, 3000);
+    setTimeout(() => { labelMoya.innerText = "📍 Kab. Ciamis"; labelMoya.style.color = "#f472b6"; }, 8000);
+
+    // Fade Out & Redirect 15 Detik
+    setTimeout(() => {
+        body.classList.add('fade-out');
+        setTimeout(() => { window.location.href = "page.html"; }, 1500);
+    }, 13500);
+</script>
+
+</body>
+</html>

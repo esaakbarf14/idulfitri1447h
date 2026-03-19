@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Outfit:wght@300;500&family=Crimson+Pro:ital,wght@1,400&display=swap" rel="stylesheet">
+    <title>Idul Fitri 1447H | Esa & Moya</title>
+    <style>
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body, html { margin: 0; padding: 0; height: 100%; overflow-y: scroll; scroll-snap-type: y mandatory; background: #050a09; color: #e2e8f0; font-family: 'Outfit', sans-serif; }
+        
+        /* Snap Scroll Setup */
+        section { height: 100vh; height: 100dvh; scroll-snap-align: start; position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2rem; }
+
+        /* --- GLOBAL ANIMATIONS --- */
+        
+        /* 1. Background Particles */
+        @keyframes particles { from { transform: translateY(0); } to { transform: translateY(-100vh); } }
+        .particles { position: absolute; inset: 0; background-image: radial-gradient(#ca8a04 1px, transparent 1px); background-size: 50px 50px; opacity: 0.1; animation: particles 20s linear infinite; pointer-events: none; }
+
+        /* 2. Floating Ketupat */
+        @keyframes float-ketupat { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-15px) rotate(10deg); } }
+        .floating-ketupat { position: absolute; bottom: 20px; right: 20px; font-size: 3rem; opacity: 0.15; animation: float-ketupat 6s ease-in-out infinite; z-index: 5; }
+
+        /* 3. Reveal on Scroll (Global) */
+        .reveal { opacity: 0; transform: translateY(40px); transition: all 1.2s cubic-bezier(0.22, 1, 0.36, 1); }
+        .active .reveal { opacity: 1; transform: translateY(0); }
+
+        .font-header { font-family: 'Cinzel', serif; }
+        .font-book { font-family: 'Crimson Pro', serif; }
+
+        /* 4. Music Player & Visualizer */
+        @keyframes rotate { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        .rotating { animation: rotate 3s linear infinite; }
+        @keyframes visualizer { 0%, 100% { height: 4px; } 50% { height: 16px; } }
+        .viz { width: 3px; background: #ca8a04; animation: visualizer 1s ease-in-out infinite; }
+        .viz-1 { animation-delay: 0s; } .viz-2 { animation-delay: 0.2s; } .viz-3 { animation-delay: 0.4s; }
+
+        /* --- PAGE-SPECIFIC ANIMATIONS --- */
+
+        /* PAGE 1: Flicker Effect */
+        @keyframes flicker { 0%, 19%, 21%, 23%, 25%, 54%, 56%, 100% { opacity: 1; } 20%, 22%, 24%, 55% { opacity: 0; } }
+        .active .flicker-text { animation: flicker 3s ease-in-out forwards; animation-delay: 1.5s; }
+
+        /* PAGE 2: Staggered Delay */
+        .active .stagger-1 { transition-delay: 0.3s; }
+        .active .stagger-2 { transition-delay: 0.6s; }
+        .active .stagger-3 { transition-delay: 0.9s; }
+
+        /* PAGE 3:Harapan List Animation */
+        .harapan-item { opacity: 0; transform: translateX(-30px); transition: all 0.8s ease-out; }
+        .active .harapan-item { opacity: 1; transform: translateX(0); }
+        .active .harapan-1 { transition-delay: 0.5s; }
+        .active .harapan-2 { transition-delay: 1s; }
+
+        /* PAGE 4: Paper Animation */
+        @keyframes paper-open { from { opacity: 0; transform: scale(0.8) rotate(-5deg); } to { opacity: 1; transform: scale(1) rotate(0deg); } }
+        .paper { background: #fdfaf3; color: #2d2d2d; box-shadow: 0 20px 60px rgba(0,0,0,0.6); border-radius: 4px; position: relative; max-height: 85%; width: 100%; display: flex; flex-direction: column; overflow: hidden; opacity: 0; transform-origin: top center; }
+        .active .paper { animation: paper-open 1.5s cubic-bezier(0.22, 1, 0.36, 1) forwards; transition-delay: 0.5s; }
+        .paper-content { overflow-y: auto; padding: 2.5rem 2rem; line-height: 1.9; }
+        .paper-content::-webkit-scrollbar { width: 3px; }
+        .paper-content::-webkit-scrollbar-thumb { background: #ca8a04; }
+    </style>
+</head>
+<body>
+
+    <div class="particles"></div>
+    <div class="floating-ketupat">🫔</div> <div class="fixed top-8 right-8 z-[100]">
+        <button onclick="toggleMusic()" id="musicBtn" class="w-14 h-14 bg-black/40 backdrop-blur-lg border border-white/10 rounded-full flex items-center justify-center shadow-xl">
+            <span id="musicIcon" class="text-yellow-500 text-2xl rotating">♪</span>
+            <div id="visualizer" class="absolute bottom-3 flex gap-0.5 opacity-0 transition-opacity duration-500">
+                <div class="viz viz-1"></div>
+                <div class="viz viz-2"></div>
+                <div class="viz viz-3"></div>
+            </div>
+        </button>
+        <audio id="myAudio" loop src="backsound.mp3"></audio>
+    </div>
+
+    <section class="bg-gradient-to-b from-[#081b15] to-[#050a09]">
+    <div class="reveal text-center relative z-10 px-6">
+        <p class="text-yellow-600 tracking-[0.5em] text-[11px] mb-5 font-bold animate-pulse">EID CELEBRATION</p>
+        
+        <div id="countdown" class="flex justify-center gap-4 mb-8">
+            <div class="text-center">
+                <span id="days" class="block text-2xl font-header text-yellow-500">00</span>
+                <span class="text-[9px] uppercase tracking-widest text-zinc-500">Hari</span>
+            </div>
+            <div class="text-center">
+                <span id="hours" class="block text-2xl font-header text-yellow-500">00</span>
+                <span class="text-[9px] uppercase tracking-widest text-zinc-500">Jam</span>
+            </div>
+            <div class="text-center">
+                <span id="minutes" class="block text-2xl font-header text-yellow-500">00</span>
+                <span class="text-[9px] uppercase tracking-widest text-zinc-500">Menit</span>
+            </div>
+            <div class="text-center">
+                <span id="seconds" class="block text-2xl font-header text-yellow-500">00</span>
+                <span class="text-[9px] uppercase tracking-widest text-zinc-500">Detik</span>
+            </div>
+        </div>
+
+        <h1 class="font-header text-5xl md:text-7xl text-yellow-500 leading-tight mb-2">SELAMAT</h1>
+        <h1 class="font-header text-5xl md:text-7xl text-yellow-500 leading-tight mb-6">HARI RAYA IDUL FITRI 1447H</h1>
+        <div class="h-[2px] w-16 bg-gradient-to-r from-transparent via-yellow-600 to-transparent mx-auto my-8"></div>
+        <p class="text-zinc-500 tracking-widest text-xs uppercase flicker-text">Esa Akbar Febrian & Moya Barida Salim</p>
+    </div>
+    <div class="absolute bottom-12 animate-bounce text-zinc-700 text-xs tracking-widest">— Scroll —</div>
+</section>
+
+    <section class="bg-[#050a09] relative flex items-center justify-center overflow-hidden h-screen h-dvh min-h-screen min-h-dvh">
+    <div class="particles z-0"></div>
+    
+    <div class="reveal flex flex-col items-center justify-center w-full max-w-sm z-20 px-6 py-20 h-full">
+        
+        <div class="group relative w-72 h-96 max-w-full mb-10 p-2 border-2 border-yellow-600/10 rounded-3xl bg-white/5 shadow-2xl shrink-0 rotate-[-1deg] border-4 border-white/10 hover:rotate-0 transition-transform duration-500 max-h-[45vh]">
+            
+            <img src="foto.jpeg" class="w-full h-full object-cover object-center rounded-2xl grayscale transition duration-700 group-hover:grayscale-0 group-hover:scale-110 shadow-2xl scale-105">
+            
+            <div class="absolute inset-0 rounded-2xl group-hover:shadow-[0_0_60px_rgba(202,138,4,0.3)] transition-shadow duration-700"></div>
+            <div class="absolute -top-6 -left-6 text-yellow-600/10 font-header text-8xl italic">“</div>
+        </div>
+
+        <div class="text-center px-2 w-full mt-auto mb-10"> <h2 class="font-header text-2xl text-yellow-500 mb-5 stagger-2 tracking-tight leading-tight">
+                ESA DAN <br> MOYA MENGUCAPKAN
+            </h2>
+            
+            <p class="text-zinc-300 leading-relaxed text-[15px] px-2 stagger-3 max-w-[290px] mx-auto italic shadow-lg">
+               Minal aidzin walfaidzin, mohon maaf lahir dan batin<br>
+               Dari kami, Moya & Esa, untuk teman-teman, kami baik temen Esa Maupun Temen Moya <br> ibu,ayah dan teteh, om dan semua orang yang kami sayangi<br>
+
+            </p>
+        </div>
+
+    </div>
+</section>
+
+    <section class="bg-[#050a09]">
+        <div class="reveal w-full max-w-sm px-6">
+            <h2 class="font-header text-3xl text-yellow-500 mb-12 text-center">our hope</h2>
+            <div class="space-y-5">
+                
+                <div class="p-6 border border-yellow-600/20 bg-white/5 rounded-xl harapan-item harapan-2">
+                    <p class="text-xs text-yellow-600 font-bold mb-2 tracking-[0.2em]">CAREER & STUDIES</p>
+                    <p class="text-zinc-300 text-[14px] italic">Bisa lulus bareng di bulan oktober 2026, karir berdua lancar, pokonya semuanya lancar 💗</p>
+                </div>
+                <div class="p-6 border border-yellow-600/20 bg-white/5 rounded-xl harapan-item harapan-2">
+                    <p class="text-xs text-yellow-600 font-bold mb-2 tracking-[0.2em]">NEXT FOR US</p>
+                    <p class="text-zinc-300 text-[14px] italic">selalu terus sama sama, selalu sweet satu sama lain dan selalu puya cerita maupun moment buat di ukir terus 💗</p>
+                </div>
+                <div class="p-6 border border-yellow-600/20 bg-white/5 rounded-xl harapan-item harapan-1">
+                    <p class="text-xs text-yellow-600 font-bold mb-2 tracking-[0.2em]">NEXT RAMADHAN</p>
+                    <p class="text-zinc-300 text-[14px] italic">Bisa sama sama di ramadhan berikutnya, bangunin sahur dan ngucapin buka puasa lagi, atau mungkin
+                        kedepanya bisa nyari takjil bareng dan ramadhan berikutnya selalu ada di kota yang sama 💗</p>
+                </div>
+                
+            </div>
+        </div>
+    </section>
+
+    <section class="bg-[#081b15] py-10">
+    <div class="paper w-full max-w-md h-full flex flex-col bg-[#fdfaf3] rounded-lg shadow-2xl overflow-hidden rotate-[0.5deg]">
+        
+        <div class="p-6 border-b border-zinc-200 shrink-0 bg-[#fdfaf3] z-10 relative">
+            <div class="absolute left-0 top-0 h-full w-3 bg-gradient-to-r from-zinc-300 to-transparent opacity-50"></div>
+            
+            <h3 class="font-header text-xl text-zinc-800 tracking-tighter leading-tight">
+                Lebaran dan Idul Fitri 2026, <br> Ada Moya Barida
+            </h3>
+            <p class="text-[10px] text-zinc-400 font-bold tracking-widest mt-2 uppercase">Bab 8</p>
+        </div>
+
+        <div class="paper-content flex-1 overflow-y-auto custom-scroll font-book text-[16px] text-zinc-700 leading-relaxed p-8 py-6 space-y-6 italic relative">
+            
+            <div class="absolute left-0 top-0 h-full w-3 bg-gradient-to-r from-zinc-300 to-transparent opacity-30"></div>
+
+            <p class="first-letter:text-5xl first-letter:font-header first-letter:text-yellow-700 first-letter:mr-3 first-letter:float-left first-letter:leading-none">
+                Hari-hari di bulan Ramadhan itu terasa berbeda. Karena untuk pertama kalinya, aku menjalaninya… bersama seseorang. Bersama Moya Barida.
+            </p>
+
+            <p>
+                Hari-hari kami terisi dengan hal-hal sederhana. Seringkali aku menemuinya setelah berbuka puasa. Kadang hanya sebentar, kadang cukup lama untuk sekadar berbagi cerita. Dan ketika kami tidak bertemu, kami tetap saling hadir lewat panggilan. Setelah dia pulang dari dinas, kami akan berbicara cukup lama. Tentang harinya. Tentang hal-hal kecil yang entah kenapa selalu ingin kami bagikan satu sama lain.
+            </p>
+
+            <p class="text-zinc-900 font-medium not-italic bg-yellow-50 px-3 py-1 rounded border-l-2 border-yellow-400">
+                Pesan-pesan kami pun berubah menjadi lebih hangat. “Selamat berbuka puasa, cantik.” “Selamat sahur, cantikku.” Dan dia akan membalas dengan cara yang sama. Sederhana. Tapi cukup untuk membuat hari-hariku terasa penuh.
+            </p>
+
+            <p>
+                Tanggal 15, dia mengabariku bahwa dia pulang ke Cikarang. Tanpa banyak pikir, aku langsung menjemputnya. Dan saat aku melihatnya di samping jalan, rasanya tetap sama. Wajah itu. Tanpa make up. Tetap cantik di mataku...oh tidak dia akan selalu tetap jadi perempuan tercantikku.
+            </p>
+
+            <p>
+                Singkat cerita, tanggal 18 dia kembali mengabariku. Dia akan pulang kampung. Ke Ciamis. Aku tidak ingin melewatkan momen itu begitu saja. Aku kembali menemuinya, membawa sesuatu yang sudah kusiapkan: hampers Ramadhan, fresh flowers kesukaannya, dan THR imut dariku.
+            </p>
+
+            <p>
+                Malam itu, dia mengenakan baju tidur hijau, dengan kacamata putih. Sederhana. Tapi di mataku dia tetap terlihat sangat cantik. Dia tersenyum. Dan senyum itu… sangat manis.
+            </p>
+
+            <p>
+                Keesokan paginya, dia mengabariku bahwa dia sudah di jalan. Perjalanan menuju Ciamis. Sepanjang jalan, kami tetap terhubung melalui WhatsApp. Dia mengirim foto-foto jalanan. Kemacetan panjang. Cerita kecil tentang perjalanan yang melelahkan. Sampai suatu pesan masuk: chargernya patah. Dia sedikit sedih. Dan entah kenapa, aku ikut merasakannya. Hal kecil. Tapi sangat berarti bagiku, dan aku ingin selalu ada di dekatnya.
+            </p>
+
+            <p>
+                Sekitar pukul 09.00 malam, akhirnya dia sampai di Ciamis. Aku merasa lega. Dan seperti biasanya, kami tetap mencari cara untuk bersama. Malam itu, kami bermain Mobile Legends bersama. Terpisah jarak, tapi tetap terasa dekat.
+            </p>
+
+            <p>
+                Dan akhirnya, Ramadhan sampai di sahur terakhir. Kami kembali saling bertukar pesan. Kami saling berharap, semoga Ramadhan tahun berikutnya, kami masih bisa memiliki momen yang sama. Atau bahkan… lebih indah dari sekarang.
+            </p>
+
+            <p class="text-zinc-950 font-medium pt-4 border-t border-zinc-200">
+                Karena di Ramadhan tahun ini, aku belajar satu hal sederhana: bahwa kebersamaan tidak selalu tentang jarak yang dekat. Tapi tentang dua orang yang tetap memilih saling hadir, meski tidak selalu di tempat yang sama. Dan di tahun itu, di Ramadhan ini, aku bersyukur. Karena ada satu nama yang selalu ada di setiap hariku. <span class="text-yellow-800 font-semibold">Moya Barida. 💗</span>
+            </p>
+
+            <div class="mt-12 pt-6 border-t border-zinc-200 text-right shrink-0">
+                <p class="font-header text-[11px] text-zinc-400 tracking-widest">ESA Akbar Febrian & MOYA Barida Salim - Di Bulan Ramadhan dan Idul Fitri</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+    <script>
+        // Observer untuk Animasi Masuk (Snap Scroll)
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                } else {
+                    entry.target.classList.remove('active'); // Reset animasi kalau keluar viewport
+                }
+            });
+        }, { threshold: 0.4 }); // Trigger pas 40% section masuk
+
+        document.querySelectorAll('section').forEach(section => {
+            observer.observe(section);
+        });
+
+        // Musik Logic & Visualizer
+        const audio = document.getElementById('myAudio');
+        const btn = document.getElementById('musicBtn');
+        const icon = document.getElementById('musicIcon');
+        const viz = document.getElementById('visualizer');
+
+        function toggleMusic() {
+            if (audio.paused) {
+                audio.play();
+                icon.classList.add('rotating');
+                viz.style.opacity = '1';
+                btn.style.borderColor = "#ca8a04";
+            } else {
+                audio.pause();
+                icon.classList.remove('rotating');
+                viz.style.opacity = '0';
+                btn.style.borderColor = "rgba(255,255,255,0.1)";
+            }
+        }
+        // LOGIKA COUNTDOWN 21 MARET 2026
+const targetDate = new Date("March 21, 2026 00:00:00").getTime();
+
+const updateCountdown = setInterval(() => {
+    const now = new Date().getTime();
+    const distance = targetDate - now;
+
+    // Perhitungan waktu
+    const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+    const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+    const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+    const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+    // Update elemen HTML
+    document.getElementById("days").innerText = days.toString().padStart(2, '0');
+    document.getElementById("hours").innerText = hours.toString().padStart(2, '0');
+    document.getElementById("minutes").innerText = minutes.toString().padStart(2, '0');
+    document.getElementById("seconds").innerText = seconds.toString().padStart(2, '0');
+
+    // Jika waktu habis
+    if (distance < 0) {
+        clearInterval(updateCountdown);
+        document.getElementById("countdown").innerHTML = "<p class='text-yellow-500 font-header tracking-widest animate-bounce'>HARI KEMENANGAN TELAH TIBA</p>";
+    }
+}, 1000);
+    </script>
+</body>
+</html>
